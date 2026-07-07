@@ -6,11 +6,27 @@ const AppError = require('../utils/AppError');
 const DEFAULT_USER_ID = 'default-user';
 
 const getProducts = async (req, res, next) => {
-  const products = await Product.find().populate('category');
+  const page = Math.max(1, Number(req.query.page) || 1);
+  const limit = Math.min(50, Math.max(1, Number(req.query.limit) || 10));
+  const skip = (page - 1) * limit;
+
+  const [products, total] = await Promise.all([
+    Product.find().populate('category').skip(skip).limit(limit),
+    Product.countDocuments(),
+  ]);
+
   res.status(200).json({
     status: 'success',
     message: 'Products retrieved successfully',
-    data: products,
+    data: {
+      products,
+      pagination: {
+        page,
+        limit,
+        total,
+        pages: Math.ceil(total / limit),
+      },
+    },
   });
 };
 
@@ -91,7 +107,8 @@ const deleteProduct = async (req, res, next) => {
 };
 
 const getCart = async (req, res, next) => {
-  let cart = await Cart.findOne({ userId: DEFAULT_USER_ID }).populate('items.product');
+  const userId = req.user?.id || DEFAULT_USER_ID;
+  let cart = await Cart.findOne({ userId }).populate('items.product');
   if (!cart) {
     cart = {
       userId: DEFAULT_USER_ID,
@@ -120,9 +137,10 @@ const addToCart = async (req, res, next) => {
     return next(new AppError('Quantity must be at least 1', 400));
   }
 
-  let cart = await Cart.findOne({ userId: DEFAULT_USER_ID });
+  const userId = req.user?.id || DEFAULT_USER_ID;
+  let cart = await Cart.findOne({ userId });
   if (!cart) {
-    cart = new Cart({ userId: DEFAULT_USER_ID, items: [] });
+    cart = new Cart({ userId, items: [] });
   }
 
   const existingItem = cart.items.find((item) => item.product.toString() === productId);
@@ -156,8 +174,9 @@ const addToCart = async (req, res, next) => {
 const updateCartItem = async (req, res, next) => {
   const { quantity } = req.body;
   const { productId } = req.params;
+  const userId = req.user?.id || DEFAULT_USER_ID;
 
-  const cart = await Cart.findOne({ userId: DEFAULT_USER_ID });
+  const cart = await Cart.findOne({ userId });
   if (!cart) {
     return next(new AppError('Cart not found', 404));
   }
@@ -196,7 +215,8 @@ const updateCartItem = async (req, res, next) => {
 
 const removeCartItem = async (req, res, next) => {
   const { productId } = req.params;
-  const cart = await Cart.findOne({ userId: DEFAULT_USER_ID });
+  const userId = req.user?.id || DEFAULT_USER_ID;
+  const cart = await Cart.findOne({ userId });
 
   if (!cart) {
     return next(new AppError('Cart not found', 404));

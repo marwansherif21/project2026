@@ -6,7 +6,8 @@ const AppError = require('../utils/AppError');
 const DEFAULT_USER_ID = 'default-user';
 
 const createOrder = async (req, res, next) => {
-  const cart = await Cart.findOne({ userId: DEFAULT_USER_ID }).populate('items.product');
+  const userId = req.user?.id || DEFAULT_USER_ID;
+  const cart = await Cart.findOne({ userId }).populate('items.product');
   if (!cart || !cart.items.length) {
     return next(new AppError('Cart is empty', 400));
   }
@@ -44,7 +45,7 @@ const createOrder = async (req, res, next) => {
   }
 
   const order = await Order.create({
-    userId: DEFAULT_USER_ID,
+    userId,
     items: orderItems,
     totalPrice,
     shippingAddress,
@@ -61,7 +62,8 @@ const createOrder = async (req, res, next) => {
 };
 
 const getOrders = async (req, res, next) => {
-  const orders = await Order.find({ userId: DEFAULT_USER_ID }).sort({ createdAt: -1 });
+  const userId = req.user?.id || DEFAULT_USER_ID;
+  const orders = await Order.find({ userId }).sort({ createdAt: -1 });
   res.status(200).json({
     status: 'success',
     message: 'Orders retrieved successfully',
@@ -70,7 +72,8 @@ const getOrders = async (req, res, next) => {
 };
 
 const getOrderById = async (req, res, next) => {
-  const order = await Order.findOne({ _id: req.params.id, userId: DEFAULT_USER_ID });
+  const userId = req.user?.id || DEFAULT_USER_ID;
+  const order = await Order.findOne({ _id: req.params.id, userId });
   if (!order) {
     return next(new AppError('Order not found', 404));
   }
@@ -84,12 +87,13 @@ const getOrderById = async (req, res, next) => {
 
 const updateOrderStatus = async (req, res, next) => {
   const { status } = req.body;
+  const userId = req.user?.id || DEFAULT_USER_ID;
   const allowedStatuses = ['pending', 'processing', 'shipped', 'completed', 'cancelled'];
   if (!allowedStatuses.includes(status)) {
     return next(new AppError('Invalid order status', 400));
   }
 
-  const order = await Order.findOne({ _id: req.params.id, userId: DEFAULT_USER_ID });
+  const order = await Order.findOne({ _id: req.params.id, userId });
   if (!order) {
     return next(new AppError('Order not found', 404));
   }
