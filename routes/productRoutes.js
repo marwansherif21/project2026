@@ -1,14 +1,15 @@
 ﻿const express = require('express');
 const router = express.Router();
+const asyncHandler = require('../middleware/asyncHandler');
 const {
   getProducts,
   getProduct,
   createProduct,
   updateProduct,
   deleteProduct,
-} = require('../controllers/productContrller');
+} = require('../controllers/productController');
 
-router.route('/').get(getProducts).post(createProduct);
-router.route('/:id').get(getProduct).put(updateProduct).delete(deleteProduct);
+router.route('/').get(asyncHandler(getProducts)).post(asyncHandler(createProduct));
+router.route('/:id').get(asyncHandler(getProduct)).put(asyncHandler(updateProduct)).delete(asyncHandler(deleteProduct));
 
 module.exports = router;

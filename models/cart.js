@@ -13,6 +13,11 @@ const cartItemSchema = new mongoose.Schema(
       min: [1, 'Quantity must be at least 1'],
       default: 1,
     },
+    price: {
+      type: Number,
+      required: [true, 'Product price is required'],
+      min: [0, 'Product price must be a non-negative number'],
+    },
   },
   {
     _id: false,
@@ -23,13 +28,28 @@ const cartSchema = new mongoose.Schema(
   {
     userId: {
       type: String,
-      required: true,
+      required: [true, 'User ID is required'],
+      index: true,
     },
-    items: [cartItemSchema],
+    items: {
+      type: [cartItemSchema],
+      default: [],
+    },
+    totalPrice: {
+      type: Number,
+      required: true,
+      default: 0,
+      min: [0, 'Total price cannot be negative'],
+    },
   },
   {
     timestamps: true,
   }
 );
+
+cartSchema.pre('save', function (next) {
+  this.totalPrice = this.items.reduce((sum, item) => sum + item.price * item.quantity, 0);
+  next();
+});
 
 module.exports = mongoose.model('Cart', cartSchema);

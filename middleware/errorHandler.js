@@ -1,6 +1,7 @@
 ﻿const errorHandler = (err, req, res, next) => {
   let statusCode = res.statusCode === 200 ? 500 : res.statusCode;
   let message = err.message || 'Server Error';
+  let status = 'error';
 
   if (err.name === 'CastError' && err.kind === 'ObjectId') {
     statusCode = 400;
@@ -14,8 +15,14 @@
       .join(', ');
   }
 
+  if (statusCode >= 400 && statusCode < 500) {
+    status = 'fail';
+  }
+
   res.status(statusCode).json({
+    status,
     message,
+    data: null,
     stack: process.env.NODE_ENV === 'production' ? undefined : err.stack,
   });
 };
