@@ -1,10 +1,10 @@
 require('dotenv').config();
 const mongoose = require('mongoose');
-const connectDB = require('./config/db');
-const Category = require('./models/category');
-const Product = require('./models/product');
-const Order = require('./models/order');
-const Cart = require('./models/cart');
+const connectDB = require('../config/db');
+const Category = require('../models/category');
+const Product = require('../models/product');
+const Order = require('../models/order');
+const Cart = require('../models/cart');
 
 const seedData = async () => {
   try {
