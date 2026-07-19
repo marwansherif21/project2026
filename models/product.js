@@ -15,17 +15,13 @@ const productSchema = new mongoose.Schema(
     price: {
       type: Number,
       required: [true, 'Product price is required'],
-      min: [0, 'Product price must be a positive number'],
+      min: [0, 'Product price must be a non-negative number'],
     },
     stock: {
       type: Number,
       required: [true, 'Product stock is required'],
       min: [0, 'Product stock must be a non-negative number'],
       default: 0,
-    },
-    inStock: {
-      type: Boolean,
-      default: true,
     },
     category: {
       type: mongoose.Schema.Types.ObjectId,
@@ -39,21 +35,13 @@ const productSchema = new mongoose.Schema(
   },
   {
     timestamps: true,
+    toJSON: { virtuals: true },
+    toObject: { virtuals: true },
   }
 );
 
-productSchema.pre('save', function (next) {
-  this.inStock = this.stock > 0;
-  next();
+productSchema.virtual('inStock').get(function () {
+  return this.stock > 0;
 });
 
-productSchema.pre('findOneAndUpdate', function (next) {
-  const update = this.getUpdate();
-  if (update && Object.prototype.hasOwnProperty.call(update, 'stock')) {
-    update.inStock = update.stock > 0;
-    this.setUpdate(update);
-  }
-  next();
-});
-
-module.exports = mongoose.model('Product', productSchema);
+module.exports = mongoose.models.Product || mongoose.model('Product', productSchema);
