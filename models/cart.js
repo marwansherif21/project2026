@@ -1,4 +1,4 @@
-﻿const mongoose = require('mongoose');
+const mongoose = require('mongoose');
 
 const cartItemSchema = new mongoose.Schema(
   {
@@ -26,9 +26,9 @@ const cartItemSchema = new mongoose.Schema(
 
 const cartSchema = new mongoose.Schema(
   {
-    userId: {
+    user: {
       type: String,
-      required: [true, 'User ID is required'],
+      required: [true, 'User is required'],
       index: true,
     },
     items: {
@@ -47,9 +47,14 @@ const cartSchema = new mongoose.Schema(
   }
 );
 
-cartSchema.pre('save', function (next) {
+cartSchema.methods.calculateTotalPrice = function () {
   this.totalPrice = this.items.reduce((sum, item) => sum + item.price * item.quantity, 0);
+  return this.totalPrice;
+};
+
+cartSchema.pre('save', function (next) {
+  this.calculateTotalPrice();
   next();
 });
 
-module.exports = mongoose.model('Cart', cartSchema);
+module.exports = mongoose.models.Cart || mongoose.model('Cart', cartSchema);
