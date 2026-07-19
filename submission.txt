@@ -1,0 +1,136 @@
+# E-Commerce Backend API
+
+This project is an E-Commerce backend API built with Node.js, Express, MongoDB, and Mongoose. It supports authenticated product management, category management, shopping cart operations, and order checkout.
+
+## Tech Stack
+
+- Node.js
+- Express
+- MongoDB
+- Mongoose
+- JWT for authentication
+- bcryptjs for password hashing
+- express-validator for request validation
+- express-rate-limit and express-mongo-sanitize for security
+- cors for cross-origin support
+
+## Features
+
+- User registration and login with JWT authentication
+- Categories API: create, read, update, delete categories
+- Products API: create, read, update, delete products with category reference
+- Cart API: add items, update quantities, remove items, clear cart
+- Orders API: checkout cart, create orders, view orders, update order status
+- Input validation and error handling for all routes
+
+## Prerequisites
+
+- Node.js v16 or newer
+- MongoDB (local instance or MongoDB Atlas)
+- npm
+
+## Installation
+
+```bash
+git clone https://github.com/marwansherif21/project2026.git
+cd project2026
+npm install
+```
+
+Create a local `.env` file from the example:
+
+Windows:
+```powershell
+copy .env.example .env
+```
+
+macOS / Linux:
+```bash
+cp .env.example .env
+```
+
+Then update `.env` with your MongoDB connection string and JWT secret.
+
+## Run Commands
+
+- Install dependencies: `npm install`
+- Seed the database: `npm run seed`
+- Start the server: `npm start`
+- Start in development mode: `npm run dev`
+- Run tests: `npm test`
+
+## Environment Variables
+
+| Variable | Description |
+| --- | --- |
+| `PORT` | Port for the Express server (default 5000) |
+| `NODE_ENV` | Application environment (`development`, `production`) |
+| `MONGO_URI` | MongoDB connection string |
+| `JWT_SECRET` | Secret used to sign JWT tokens |
+
+## API Endpoints
+
+### Authentication
+
+- POST /api/auth/register
+- POST /api/auth/login
+
+### Categories
+
+- GET /api/categories
+- GET /api/categories/:id
+- POST /api/categories
+- PATCH /api/categories/:id
+- DELETE /api/categories/:id
+
+### Products
+
+- GET /api/products
+- GET /api/products/:id
+- POST /api/products
+- PATCH /api/products/:id
+- DELETE /api/products/:id
+
+### Cart
+
+- GET /api/cart
+- POST /api/cart/items
+- PATCH /api/cart/items/:productId
+- DELETE /api/cart/items/:productId
+- DELETE /api/cart
+
+### Orders
+
+- POST /api/orders
+- GET /api/orders
+- GET /api/orders/:id
+- PATCH /api/orders/:id/status
+
+## Postman Collection
+
+Use the exported Postman collection at `postman/ecommerce-api.postman_collection.json`.
+
+## Project Structure
+
+- app.js
+- config/
+- controllers/
+- db/
+- middleware/
+- models/
+- routes/
+- postman/
+- seed.js
+- tests/
+- utils/
+
+## Notes
+
+- Do not commit `.env`; use `.env.example` as the template.
+- Protected routes require `Authorization: Bearer <token>`.
+- If local MongoDB is not running, the app will fail to connect.
+- Use `npm run seed` only after configuring `MONGO_URI`.
+
+## Repository URL
+
+https://github.com/marwansherif21/project2026.git
