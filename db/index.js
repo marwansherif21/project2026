@@ -1,10 +1,9 @@
-﻿const mongoose = require('mongoose');
+const mongoose = require('mongoose');
+const { MONGO_URI } = require('../config');
 
 const connectDB = async () => {
-  const uri = process.env.MONGO_URI || 'mongodb://127.0.0.1:27017/project2026';
-
   try {
-    await mongoose.connect(uri, {
+    await mongoose.connect(MONGO_URI, {
       useNewUrlParser: true,
       useUnifiedTopology: true,
     });

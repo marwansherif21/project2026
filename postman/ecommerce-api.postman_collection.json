@@ -28,7 +28,7 @@
         },
         {
           "name": "Update category",
-          "request": { "method": "PUT", "header": [{"key": "Content-Type", "value": "application/json"}], "body": {"mode": "raw", "raw": "{\n  \"name\": \"Electronics\",\n  \"description\": \"Updated electronics\",\n  \"slug\": \"electronics\"\n}"}, "url": {"raw": "{{baseUrl}}/api/categories/{{categoryId}}", "host": ["{{baseUrl}}"], "path": ["api", "categories", "{{categoryId}}"]} }
+          "request": { "method": "PATCH", "header": [{"key": "Content-Type", "value": "application/json"}], "body": {"mode": "raw", "raw": "{\n  \"name\": \"Electronics\",\n  \"description\": \"Updated electronics\"\n}"}, "url": {"raw": "{{baseUrl}}/api/categories/{{categoryId}}", "host": ["{{baseUrl}}"], "path": ["api", "categories", "{{categoryId}}"]} }
         },
         {
           "name": "Delete category",
@@ -41,7 +41,27 @@
       "item": [
         {
           "name": "Get products",
-          "request": { "method": "GET", "header": [], "url": {"raw": "{{baseUrl}}/api/products?page=1&limit=10", "host": ["{{baseUrl}}"], "path": ["api", "products"], "query": [{"key":"page","value":"1"},{"key":"limit","value":"10"}] } }
+          "request": { "method": "GET", "header": [], "url": {"raw": "{{baseUrl}}/api/products", "host": ["{{baseUrl}}"], "path": ["api", "products"]} }
+        },
+        {
+          "name": "Get products by category",
+          "request": { "method": "GET", "header": [], "url": {"raw": "{{baseUrl}}/api/products?category={{categoryId}}", "host": ["{{baseUrl}}"], "path": ["api", "products"], "query": [{"key": "category", "value": "{{categoryId}}"}] } }
+        },
+        {
+          "name": "Get products by min price",
+          "request": { "method": "GET", "header": [], "url": {"raw": "{{baseUrl}}/api/products?minPrice=50", "host": ["{{baseUrl}}"], "path": ["api", "products"], "query": [{"key": "minPrice", "value": "50"}] } }
+        },
+        {
+          "name": "Get products by max price",
+          "request": { "method": "GET", "header": [], "url": {"raw": "{{baseUrl}}/api/products?maxPrice=100", "host": ["{{baseUrl}}"], "path": ["api", "products"], "query": [{"key": "maxPrice", "value": "100"}] } }
+        },
+        {
+          "name": "Get in-stock products",
+          "request": { "method": "GET", "header": [], "url": {"raw": "{{baseUrl}}/api/products?inStock=true", "host": ["{{baseUrl}}"], "path": ["api", "products"], "query": [{"key": "inStock", "value": "true"}] } }
+        },
+        {
+          "name": "Search products",
+          "request": { "method": "GET", "header": [], "url": {"raw": "{{baseUrl}}/api/products?search=laptop", "host": ["{{baseUrl}}"], "path": ["api", "products"], "query": [{"key": "search", "value": "laptop"}] } }
         },
         {
           "name": "Create product",
@@ -53,7 +73,7 @@
         },
         {
           "name": "Update product",
-          "request": { "method": "PUT", "header": [{"key": "Authorization", "value": "Bearer {{token}}"}, {"key": "Content-Type", "value": "application/json"}], "body": {"mode": "raw", "raw": "{\n  \"name\": \"Laptop\",\n  \"description\": \"Updated laptop\",\n  \"price\": 1300,\n  \"stock\": 8,\n  \"category\": \"{{categoryId}}\",\n  \"images\": []\n}"}, "url": {"raw": "{{baseUrl}}/api/products/{{productId}}", "host": ["{{baseUrl}}"], "path": ["api", "products", "{{productId}}"]} }
+          "request": { "method": "PATCH", "header": [{"key": "Authorization", "value": "Bearer {{token}}"}, {"key": "Content-Type", "value": "application/json"}], "body": {"mode": "raw", "raw": "{\n  \"name\": \"Laptop\",\n  \"description\": \"Updated laptop\",\n  \"price\": 1300,\n  \"stock\": 8,\n  \"category\": \"{{categoryId}}\",\n  \"images\": []\n}"}, "url": {"raw": "{{baseUrl}}/api/products/{{productId}}", "host": ["{{baseUrl}}"], "path": ["api", "products", "{{productId}}"]} }
         },
         {
           "name": "Delete product",
@@ -70,15 +90,19 @@
         },
         {
           "name": "Add item to cart",
-          "request": { "method": "POST", "header": [{"key": "Authorization", "value": "Bearer {{token}}"}, {"key": "Content-Type", "value": "application/json"}], "body": {"mode": "raw", "raw": "{\n  \"productId\": \"{{productId}}\",\n  \"quantity\": 2\n}"}, "url": {"raw": "{{baseUrl}}/api/cart", "host": ["{{baseUrl}}"], "path": ["api", "cart"]} }
+          "request": { "method": "POST", "header": [{"key": "Authorization", "value": "Bearer {{token}}"}, {"key": "Content-Type", "value": "application/json"}], "body": {"mode": "raw", "raw": "{\n  \"productId\": \"{{productId}}\",\n  \"quantity\": 2\n}"}, "url": {"raw": "{{baseUrl}}/api/cart/items", "host": ["{{baseUrl}}"], "path": ["api", "cart", "items"]} }
         },
         {
           "name": "Update cart item",
-          "request": { "method": "PUT", "header": [{"key": "Authorization", "value": "Bearer {{token}}"}, {"key": "Content-Type", "value": "application/json"}], "body": {"mode": "raw", "raw": "{\n  \"quantity\": 3\n}"}, "url": {"raw": "{{baseUrl}}/api/cart/{{productId}}", "host": ["{{baseUrl}}"], "path": ["api", "cart", "{{productId}}"]} }
+          "request": { "method": "PATCH", "header": [{"key": "Authorization", "value": "Bearer {{token}}"}, {"key": "Content-Type", "value": "application/json"}], "body": {"mode": "raw", "raw": "{\n  \"quantity\": 3\n}"}, "url": {"raw": "{{baseUrl}}/api/cart/items/{{productId}}", "host": ["{{baseUrl}}"], "path": ["api", "cart", "items", "{{productId}}"]} }
         },
         {
           "name": "Remove cart item",
-          "request": { "method": "DELETE", "header": [{"key": "Authorization", "value": "Bearer {{token}}"}], "url": {"raw": "{{baseUrl}}/api/cart/{{productId}}", "host": ["{{baseUrl}}"], "path": ["api", "cart", "{{productId}}"]} }
+          "request": { "method": "DELETE", "header": [{"key": "Authorization", "value": "Bearer {{token}}"}], "url": {"raw": "{{baseUrl}}/api/cart/items/{{productId}}", "host": ["{{baseUrl}}"], "path": ["api", "cart", "items", "{{productId}}"]} }
+        },
+        {
+          "name": "Clear cart",
+          "request": { "method": "DELETE", "header": [{"key": "Authorization", "value": "Bearer {{token}}"}], "url": {"raw": "{{baseUrl}}/api/cart", "host": ["{{baseUrl}}"], "path": ["api", "cart"]} }
         }
       ]
     },
@@ -99,7 +123,7 @@
         },
         {
           "name": "Update order status",
-          "request": { "method": "PATCH", "header": [{"key": "Authorization", "value": "Bearer {{token}}"}, {"key": "Content-Type", "value": "application/json"}], "body": {"mode": "raw", "raw": "{\n  \"status\": \"processing\"\n}"}, "url": {"raw": "{{baseUrl}}/api/orders/{{orderId}}/status", "host": ["{{baseUrl}}"], "path": ["api", "orders", "{{orderId}}", "status"]} }
+          "request": { "method": "PATCH", "header": [{"key": "Authorization", "value": "Bearer {{token}}"}, {"key": "Content-Type", "value": "application/json"}], "body": {"mode": "raw", "raw": "{\n  \"status\": \"confirmed\"\n}"}, "url": {"raw": "{{baseUrl}}/api/orders/{{orderId}}/status", "host": ["{{baseUrl}}"], "path": ["api", "orders", "{{orderId}}", "status"]} }
         }
       ]
     },

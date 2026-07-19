@@ -1,7 +1,7 @@
-﻿const notFound = (req, res, next) => {
-  const error = new Error(`Not found - ${req.originalUrl}`);
-  res.status(404);
-  next(error);
+﻿const AppError = require('../utils/AppError');
+
+const notFound = (req, res, next) => {
+  next(new AppError(`Not found - ${req.originalUrl}`, 404));
 };
 
 module.exports = notFound;

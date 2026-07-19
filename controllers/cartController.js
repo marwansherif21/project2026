@@ -1,5 +1,5 @@
-const Product = require('../models/product');
-const Cart = require('../models/cart');
+const Product = require('../models/product.model');
+const Cart = require('../models/cart.model');
 const AppError = require('../utils/AppError');
 
 const getCart = async (req, res, next) => {
@@ -43,9 +43,16 @@ const addToCart = async (req, res, next) => {
 
   const existingItem = cart.items.find((item) => item.product.toString() === productId);
   if (existingItem) {
-    existingItem.quantity += requestedQuantity;
+    const newQuantity = existingItem.quantity + requestedQuantity;
+    if (newQuantity > product.stock) {
+      return next(new AppError('Quantity exceeds available stock', 400));
+    }
+    existingItem.quantity = newQuantity;
     existingItem.price = product.price;
   } else {
+    if (requestedQuantity > product.stock) {
+      return next(new AppError('Quantity exceeds available stock', 400));
+    }
     cart.items.push({
       product: product._id,
       quantity: requestedQuantity,

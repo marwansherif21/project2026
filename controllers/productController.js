@@ -1,6 +1,6 @@
-﻿const Product = require('../models/product');
-const Category = require('../models/category');
-const Cart = require('../models/cart');
+﻿const Product = require('../models/product.model');
+const Category = require('../models/category.model');
+const Cart = require('../models/cart.model');
 const AppError = require('../utils/AppError');
 
 const DEFAULT_USER_ID = 'default-user';

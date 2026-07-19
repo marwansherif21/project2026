@@ -31,6 +31,25 @@ const productValidation = [
   body('category').notEmpty().withMessage('Category is required'),
 ];
 
+const productUpdateValidation = [
+  body('name').optional().trim().notEmpty().withMessage('Product name is required'),
+  body('description').optional().trim().notEmpty().withMessage('Product description is required'),
+  body('price').optional().isFloat({ min: 0 }).withMessage('Price must be a positive number'),
+  body('stock').optional().isInt({ min: 0 }).withMessage('Stock must be a non-negative integer'),
+  body('category').optional().notEmpty().withMessage('Category is required'),
+  body('images').optional().isArray().withMessage('Images must be an array'),
+];
+
+const categoryValidation = [
+  body('name').trim().notEmpty().withMessage('Category name is required'),
+  body('description').trim().notEmpty().withMessage('Category description is required'),
+];
+
+const cartItemValidation = [
+  body('productId').trim().notEmpty().withMessage('Product ID is required'),
+  body('quantity').optional().isInt({ min: 1 }).withMessage('Quantity must be a positive integer'),
+];
+
 const orderValidation = [
   body('shippingAddress.street').trim().notEmpty().withMessage('Shipping street is required'),
   body('shippingAddress.city').trim().notEmpty().withMessage('Shipping city is required'),
@@ -44,5 +63,8 @@ module.exports = {
   registerValidation,
   loginValidation,
   productValidation,
+  productUpdateValidation,
+  categoryValidation,
+  cartItemValidation,
   orderValidation,
 };

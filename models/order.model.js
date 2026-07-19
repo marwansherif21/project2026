@@ -1,11 +1,11 @@
-﻿const mongoose = require('mongoose');
+const mongoose = require('mongoose');
 
 const orderItemSchema = new mongoose.Schema(
   {
-    productId: {
+    product: {
       type: mongoose.Schema.Types.ObjectId,
       ref: 'Product',
-      required: [true, 'Product ID is required'],
+      required: [true, 'Product is required'],
     },
     name: {
       type: String,
@@ -21,10 +21,6 @@ const orderItemSchema = new mongoose.Schema(
       required: [true, 'Product quantity is required'],
       min: [1, 'Product quantity must be at least 1'],
     },
-    category: {
-      type: mongoose.Schema.Types.ObjectId,
-      ref: 'Category',
-    },
   },
   {
     _id: false,
@@ -35,13 +31,8 @@ const orderSchema = new mongoose.Schema(
   {
     orderNumber: {
       type: String,
-      required: [true, 'Order number is required'],
       unique: true,
-    },
-    userId: {
-      type: String,
-      required: [true, 'User ID is required'],
-      index: true,
+      required: [true, 'Order number is required'],
     },
     items: {
       type: [orderItemSchema],
@@ -58,14 +49,17 @@ const orderSchema = new mongoose.Schema(
     },
     status: {
       type: String,
-      enum: ['pending', 'processing', 'shipped', 'completed', 'cancelled'],
+      enum: ['pending', 'confirmed', 'shipped', 'delivered', 'cancelled'],
       default: 'pending',
+    },
+    userId: {
+      type: String,
+      required: [true, 'User ID is required'],
+      index: true,
     },
     shippingAddress: {
       street: { type: String, required: [true, 'Shipping street is required'] },
       city: { type: String, required: [true, 'Shipping city is required'] },
-      state: { type: String, required: [true, 'Shipping state is required'] },
-      zip: { type: String, required: [true, 'Shipping zip is required'] },
       country: { type: String, required: [true, 'Shipping country is required'] },
     },
   },
@@ -81,4 +75,4 @@ orderSchema.pre('validate', function (next) {
   next();
 });
 
-module.exports = mongoose.model('Order', orderSchema);
+module.exports = mongoose.models.Order || mongoose.model('Order', orderSchema);

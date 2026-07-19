@@ -1,9 +1,10 @@
 const jwt = require('jsonwebtoken');
 const User = require('../models/user');
 const AppError = require('../utils/AppError');
+const { JWT_SECRET } = require('../config');
 
 const signToken = (user) => {
-  return jwt.sign({ id: user._id, email: user.email }, process.env.JWT_SECRET || 'dev-secret', {
+  return jwt.sign({ id: user._id, email: user.email }, JWT_SECRET, {
     expiresIn: '7d',
   });
 };
