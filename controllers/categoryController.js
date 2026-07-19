@@ -24,8 +24,8 @@ const getCategory = async (req, res, next) => {
 };
 
 const createCategory = async (req, res, next) => {
-  const { name, description, slug } = req.body;
-  const category = await Category.create({ name, description, slug });
+  const { name, description } = req.body;
+  const category = await Category.create({ name, description });
 
   res.status(201).json({
     status: 'success',
@@ -35,10 +35,10 @@ const createCategory = async (req, res, next) => {
 };
 
 const updateCategory = async (req, res, next) => {
-  const { name, description, slug } = req.body;
+  const { name, description } = req.body;
   const category = await Category.findByIdAndUpdate(
     req.params.id,
-    { name, description, slug },
+    { name, description },
     { new: true, runValidators: true }
   );
 

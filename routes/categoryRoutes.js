@@ -2,6 +2,7 @@
 const router = express.Router();
 const asyncHandler = require('../middleware/asyncHandler');
 const { protect } = require('../middleware/auth');
+const { categoryValidation, handleValidationErrors } = require('../middleware/validation');
 const {
   getCategories,
   getCategory,
@@ -10,7 +11,7 @@ const {
   deleteCategory,
 } = require('../controllers/categoryController');
 
-router.route('/').get(asyncHandler(getCategories)).post(protect, asyncHandler(createCategory));
-router.route('/:id').get(asyncHandler(getCategory)).put(protect, asyncHandler(updateCategory)).delete(protect, asyncHandler(deleteCategory));
+router.route('/').get(asyncHandler(getCategories)).post(protect, categoryValidation, handleValidationErrors, asyncHandler(createCategory));
+router.route('/:id').get(asyncHandler(getCategory)).patch(protect, asyncHandler(updateCategory)).delete(protect, asyncHandler(deleteCategory));
 
 module.exports = router;

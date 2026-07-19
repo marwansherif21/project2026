@@ -1,5 +1,13 @@
 ﻿const mongoose = require('mongoose');
 
+const createSlug = (value) =>
+  value
+    .toString()
+    .toLowerCase()
+    .trim()
+    .replace(/\s+/g, '-')
+    .replace(/[^a-z0-9-]/g, '');
+
 const categorySchema = new mongoose.Schema(
   {
     name: {
@@ -10,12 +18,10 @@ const categorySchema = new mongoose.Schema(
     },
     description: {
       type: String,
-      required: [true, 'Category description is required'],
       trim: true,
     },
     slug: {
       type: String,
-      required: [true, 'Category slug is required'],
       unique: true,
     },
   },
@@ -25,10 +31,19 @@ const categorySchema = new mongoose.Schema(
 );
 
 categorySchema.pre('validate', function (next) {
-  if (this.name && !this.slug) {
-    this.slug = this.name.toLowerCase().trim().replace(/\s+/g, '-');
+  if (this.name) {
+    this.slug = createSlug(this.name);
   }
   next();
 });
 
-module.exports = mongoose.model('Category', categorySchema);
+categorySchema.pre('findOneAndUpdate', function (next) {
+  const update = this.getUpdate();
+  if (update && update.name) {
+    update.slug = createSlug(update.name);
+    this.setUpdate(update);
+  }
+  next();
+});
+
+module.exports = mongoose.models.Category || mongoose.model('Category', categorySchema);
